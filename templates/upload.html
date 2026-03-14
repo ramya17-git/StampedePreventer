@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>CCTV Video Crowd Analysis</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins', sans-serif;
+}
+
+body{
+background:url('/static/img9.jpeg');
+background-size:cover;
+background-position:center;
+min-height:100vh;
+color:white;
+}
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.75);
+z-index:-1;
+}
+
+
+/* HEADER */
+
+header{
+background:rgba(0,0,0,0.6);
+padding:20px;
+text-align:center;
+font-family:'Orbitron', sans-serif;
+letter-spacing:2px;
+text-shadow:0 0 10px #00ffe5;
+position:relative;
+}
+
+
+/* LOGOUT */
+
+.logout{
+position:absolute;
+top:20px;
+right:30px;
+}
+
+.logout button{
+padding:10px 20px;
+border-radius:25px;
+border:1px solid #ff4d4d;
+background:transparent;
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+.logout button:hover{
+background:#ff4d4d;
+box-shadow:0 0 10px #ff4d4d;
+}
+
+
+/* BUTTON STYLE */
+
+button{
+padding:12px 25px;
+margin:8px;
+border-radius:30px;
+border:1px solid #00ffe5;
+background:transparent;
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#00ffe5;
+color:black;
+box-shadow:0 0 10px #00ffe5;
+}
+
+
+/* FILE BUTTON */
+
+.file-box{
+text-align:center;
+margin-top:30px;
+}
+
+#videoFile{
+display:none;
+}
+
+.fileLabel{
+border:1px solid #00ffe5;
+padding:12px 25px;
+border-radius:30px;
+cursor:pointer;
+display:inline-block;
+transition:0.3s;
+}
+
+.fileLabel:hover{
+background:#00ffe5;
+color:black;
+}
+
+
+/* CONTROLS */
+
+.controls{
+text-align:center;
+margin-top:20px;
+}
+
+
+/* STATS */
+
+.stats{
+display:flex;
+justify-content:center;
+gap:30px;
+margin-top:30px;
+flex-wrap:wrap;
+}
+
+.card{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(10px);
+border:1px solid rgba(0,255,229,0.3);
+padding:20px;
+border-radius:15px;
+width:200px;
+text-align:center;
+box-shadow:0 0 15px rgba(0,255,229,0.2);
+}
+
+.card h3{
+font-family:'Orbitron', sans-serif;
+}
+
+
+/* VIDEO */
+
+.video{
+text-align:center;
+margin-top:30px;
+}
+
+.video img{
+border:2px solid #00ffe5;
+border-radius:10px;
+box-shadow:0 0 10px #00ffe5;
+}
+
+
+/* POPUP */
+
+.popup{
+position:fixed;
+top:20px;
+right:20px;
+background:#ff4444;
+color:white;
+padding:15px 25px;
+border-radius:10px;
+display:none;
+font-weight:bold;
+}
+
+
+/* ALERT GLOW */
+
+@keyframes alertGlow{
+
+0%{transform:scale(1);box-shadow:0 0 10px orange;}
+50%{transform:scale(1.2);box-shadow:0 0 25px red;}
+100%{transform:scale(1);box-shadow:0 0 10px orange;}
+
+}
+
+.emergencyGlow{
+animation:alertGlow 1s infinite;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>CCTV VIDEO CROWD ANALYSIS</h1>
+
+<div class="logout">
+<a href="/logout">
+<button>Logout</button>
+</a>
+</div>
+
+</header>
+
+
+<div class="file-box">
+
+<label for="videoFile" class="fileLabel">
+🎥 Select Video
+</label>
+
+<input type="file" id="videoFile" accept="video/mp4">
+
+<br><br>
+
+<button onclick="uploadVideo()">
+Upload Video
+</button>
+
+</div>
+
+
+<div class="controls">
+
+<button onclick="startVideo()">Start Monitoring</button>
+
+<button onclick="stopVideo()">Stop Monitoring</button>
+
+<button id="alertBtn" onclick="alertPolice()">
+Alert Officers
+</button>
+
+<button onclick="goAnalysis()">Analyze</button>
+
+</div>
+
+
+<div class="stats">
+
+<div class="card">
+<h3>People Count</h3>
+<p id="people">0</p>
+</div>
+
+<div class="card">
+<h3>Status</h3>
+<p id="status">SAFE</p>
+</div>
+
+<div class="card">
+<h3>Monitoring Time</h3>
+<p id="timer">00:00</p>
+</div>
+
+</div>
+
+
+<div class="video">
+<img id="videoFeed" width="720">
+</div>
+
+
+<div id="popup" class="popup"></div>
+
+<audio id="alarm" src="/static/music.wav"></audio>
+
+
+<script>
+
+let seconds = 0
+let timerInterval
+let statsInterval
+
+
+function showPopup(msg){
+
+let p=document.getElementById("popup")
+
+p.innerText=msg
+p.style.display="block"
+
+setTimeout(()=>{p.style.display="none"},2000)
+
+}
+
+
+function uploadVideo(){
+
+let file=document.getElementById("videoFile").files[0]
+
+if(!file){
+showPopup("Select video first")
+return
+}
+
+let formData=new FormData()
+formData.append("video",file)
+
+fetch("/upload",{method:"POST",body:formData})
+.then(()=>showPopup("Uploaded"))
+
+}
+
+
+function startVideo(){
+
+seconds=0
+
+document.getElementById("videoFeed").src="/video_upload"
+
+timerInterval=setInterval(()=>{
+
+seconds++
+
+let m=Math.floor(seconds/60)
+let s=seconds%60
+
+let time=
+m.toString().padStart(2,'0')+":"+
+s.toString().padStart(2,'0')
+
+document.getElementById("timer").innerText=time
+
+fetch("/update_time",{
+method:"POST",
+headers:{"Content-Type":"application/x-www-form-urlencoded"},
+body:"time="+time
+})
+
+},1000)
+
+statsInterval=setInterval(updateStats,1000)
+
+}
+
+
+function stopVideo(){
+
+document.getElementById("videoFeed").src=""
+
+clearInterval(timerInterval)
+clearInterval(statsInterval)
+
+stopAlert()
+
+}
+
+
+function updateStats(){
+
+fetch("/stats")
+.then(r=>r.json())
+.then(data=>{
+
+document.getElementById("people").innerText=data.people
+document.getElementById("status").innerText=data.status
+
+let btn=document.getElementById("alertBtn")
+
+if(data.status=="DANGER"){
+
+let alarm=document.getElementById("alarm")
+
+if(alarm.paused){alarm.play()}
+
+btn.classList.add("emergencyGlow")
+btn.innerText="🚨 ALERT OFFICERS"
+
+}
+else{
+
+btn.classList.remove("emergencyGlow")
+btn.innerText="Alert Officers"
+
+}
+
+})
+
+}
+
+
+function alertPolice(){
+
+showPopup("🚨 Officers alerted!")
+stopAlert()
+
+}
+
+
+function stopAlert(){
+
+let alarm=document.getElementById("alarm")
+alarm.pause()
+alarm.currentTime=0
+
+let btn=document.getElementById("alertBtn")
+btn.classList.remove("emergencyGlow")
+btn.innerText="Alert Officers"
+
+}
+
+
+function goAnalysis(){
+
+window.location.href="/analysis"
+
+}
+
+</script>
+
+</body>
+</html>

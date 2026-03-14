@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Crowd Monitoring Report</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:'Poppins', sans-serif;
+}
+
+body{
+height:100vh;
+display:flex;
+justify-content:center;
+align-items:center;
+background:url("/static/bgg.jpg");
+background-size:cover;
+background-position:center;
+color:white;
+}
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.75);
+z-index:-1;
+}
+
+
+/* HEADER */
+
+.header{
+position:absolute;
+top:0;
+left:0;
+width:100%;
+padding:20px;
+text-align:center;
+font-family:'Orbitron', sans-serif;
+letter-spacing:2px;
+text-shadow:0 0 10px #00ffe5;
+background:rgba(0,0,0,0.6);
+}
+
+
+/* LOGOUT */
+
+.logout{
+position:absolute;
+top:20px;
+right:30px;
+}
+
+.logout button{
+padding:10px 20px;
+border-radius:25px;
+border:1px solid #ff4d4d;
+background:transparent;
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+.logout button:hover{
+background:#ff4d4d;
+box-shadow:0 0 10px #ff4d4d;
+}
+
+
+/* REPORT */
+
+.report{
+background:rgba(255,255,255,0.08);
+backdrop-filter:blur(10px);
+border:1px solid rgba(0,255,229,0.3);
+padding:40px;
+border-radius:15px;
+text-align:center;
+width:520px;
+box-shadow:0 0 15px rgba(0,255,229,0.2);
+}
+
+.report h1{
+font-family:'Orbitron', sans-serif;
+margin-bottom:20px;
+}
+
+
+/* STAT BOXES */
+
+.stats{
+display:flex;
+flex-wrap:wrap;
+justify-content:center;
+gap:20px;
+margin-top:20px;
+}
+
+.statBox{
+width:200px;
+padding:15px;
+border-radius:12px;
+background:rgba(0,0,0,0.5);
+border:1px solid #00ffe5;
+box-shadow:0 0 10px #00ffe5;
+}
+
+.statTitle{
+font-size:14px;
+color:#aaa;
+}
+
+.statValue{
+font-size:22px;
+font-weight:bold;
+margin-top:5px;
+}
+
+
+/* BUTTON */
+
+button{
+margin-top:30px;
+padding:12px 30px;
+border-radius:30px;
+border:1px solid #00ffe5;
+background:transparent;
+color:white;
+cursor:pointer;
+transition:0.3s;
+}
+
+button:hover{
+background:#00ffe5;
+color:black;
+box-shadow:0 0 10px #00ffe5;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<div class="header">
+
+CROWD MONITORING REPORT
+
+<div class="logout">
+<a href="/logout">
+<button>Logout</button>
+</a>
+</div>
+
+</div>
+
+
+
+<div class="report">
+
+<h1>Analysis Report</h1>
+
+
+<div class="stats">
+
+<div class="statBox">
+<div class="statTitle">Maximum People</div>
+<div class="statValue">{{people}}</div>
+</div>
+
+<div class="statBox">
+<div class="statTitle">Final Status</div>
+<div class="statValue">{{status}}</div>
+</div>
+
+<div class="statBox">
+<div class="statTitle">Duration</div>
+<div class="statValue">{{time}}</div>
+</div>
+
+<div class="statBox">
+<div class="statTitle">Officer Alert</div>
+<div class="statValue">YES</div>
+</div>
+
+</div>
+
+
+<button onclick="window.location.href='/dashboard'">
+Back to Dashboard
+</button>
+
+</div>
+
+
+</body>
+</html>

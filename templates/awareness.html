@@ -1,0 +1,485 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+<title>Stampede Awareness</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+
+body{
+font-family:'Poppins', sans-serif;
+margin:0;
+background:url('/static/bg.jpg') no-repeat center/cover;
+color:white;
+}
+
+body::before{
+content:"";
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.75);
+z-index:-1;
+}
+
+header{
+text-align:center;
+padding:30px;
+background:rgba(0,0,0,0.6);
+font-family:'Orbitron', sans-serif;
+text-shadow:0 0 10px #00ffe5;
+position:relative;
+}
+
+/* logout */
+
+.logout{
+position:absolute;
+top:20px;
+right:30px;
+}
+
+.logout button{
+padding:10px 20px;
+border-radius:25px;
+border:1px solid #ff4d4d;
+background:transparent;
+color:white;
+cursor:pointer;
+}
+
+.logout button:hover{
+background:#ff4d4d;
+box-shadow:0 0 10px #ff4d4d;
+}
+
+
+/* cards */
+
+.container{
+padding:40px;
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(300px,1fr));
+gap:30px;
+max-width:1200px;
+margin:auto;
+}
+
+.card{
+
+background:rgba(255,255,255,0.12);
+backdrop-filter:blur(10px);
+padding:25px;
+border-radius:15px;
+cursor:pointer;
+transition:0.3s;
+border:2px solid transparent;
+
+}
+
+.card:hover{
+
+transform:translateY(-6px) scale(1.03);
+box-shadow:0 0 20px cyan;
+
+}
+
+.card.active{
+
+border:2px solid cyan;
+box-shadow:0 0 25px cyan;
+
+}
+
+
+/* content */
+
+#content{
+
+max-width:1000px;
+margin:40px auto;
+padding:25px;
+background:rgba(0,0,0,0.6);
+border-radius:12px;
+
+opacity:0;
+transform:translateY(40px);
+transition:all 0.6s ease;
+
+}
+
+#content.show{
+
+opacity:1;
+transform:translateY(0);
+
+}
+
+#content p{
+line-height:1.6;
+}
+
+
+/* gallery */
+
+.gallery{
+
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+gap:20px;
+margin-top:20px;
+
+}
+
+
+/* image style */
+
+.gallery img{
+
+width:100%;
+height:220px;
+object-fit:cover;
+border-radius:12px;
+cursor:pointer;
+
+transition:0.3s;
+
+box-shadow:0 0 10px rgba(0,0,0,0.5);
+
+animation:fadeIn 0.6s ease;
+
+}
+
+
+.gallery img:hover{
+
+transform:scale(1.08);
+
+box-shadow:
+0 0 10px white,
+0 0 20px cyan,
+0 0 40px cyan;
+
+}
+
+
+/* fade animation */
+
+@keyframes fadeIn{
+
+from{
+opacity:0;
+transform:scale(0.8);
+}
+
+to{
+opacity:1;
+transform:scale(1);
+}
+
+}
+
+
+/* popup */
+
+.popup{
+
+display:none;
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,0.95);
+justify-content:center;
+align-items:center;
+z-index:100;
+
+backdrop-filter:blur(5px);
+
+}
+
+
+.popup img{
+
+max-width:80%;
+max-height:80%;
+
+border-radius:12px;
+
+box-shadow:
+0 0 20px white,
+0 0 40px cyan,
+0 0 60px cyan;
+
+animation:zoom 0.3s ease;
+
+}
+
+
+@keyframes zoom{
+
+from{
+transform:scale(0.5);
+opacity:0;
+}
+
+to{
+transform:scale(1);
+opacity:1;
+}
+
+}
+
+
+.close{
+
+position:absolute;
+top:30px;
+right:40px;
+font-size:40px;
+cursor:pointer;
+color:white;
+
+}
+
+
+/* buttons */
+
+button{
+
+padding:12px 25px;
+margin:10px;
+border-radius:30px;
+border:1px solid #00ffe5;
+background:transparent;
+color:white;
+cursor:pointer;
+
+}
+
+button:hover{
+background:#00ffe5;
+color:black;
+box-shadow:0 0 10px #00ffe5;
+}
+
+.buttons{
+text-align:center;
+}
+
+</style>
+
+</head>
+
+<body>
+
+
+<header>
+
+<h1>Stampede Awareness & Safety</h1>
+<p>Learn how to stay safe in crowded environments</p>
+
+<div class="logout">
+<a href="/logout">
+<button>Logout</button>
+</a>
+</div>
+
+</header>
+
+
+
+<div class="container">
+
+<div class="card" onclick="showSection('stampede', this)">
+<h2>What is a Stampede?</h2>
+</div>
+
+<div class="card" onclick="showSection('safety', this)">
+<h2>Safety Tips</h2>
+</div>
+
+<div class="card" onclick="showSection('emergency', this)">
+<h2>Emergency Guidelines</h2>
+</div>
+
+</div>
+
+
+<div class="buttons">
+
+<button onclick="window.location.href='/'">
+Back
+</button>
+
+</div>
+
+
+
+<div id="content">
+
+<h2 id="title"></h2>
+
+<p id="text"></p>
+
+<div id="gallery" class="gallery"></div>
+
+</div>
+
+
+
+<div id="popup" class="popup">
+
+<span class="close" onclick="closePopup()">×</span>
+
+<img id="popupImg">
+
+</div>
+
+
+<audio id="popSound" src="/static/pop.mp3"></audio>
+
+
+<script>
+
+let data = {
+
+stampede:{
+
+title:"What is a Stampede?",
+
+text:
+"A stampede happens when a large crowd suddenly rushes or pushes in panic. \
+This can cause injuries and loss of life. Stay alert in crowded places.\
+A stampede is a dangerous situation where a large number of people suddenly start running or pushing in the same direction because of fear, panic, or excitement.\
+When this happens, the crowd loses control and people may fall down or get crushed by others.\
+Stampedes usually occur in crowded places like festivals, religious gatherings, concerts, or sports events, especially when there are limited exits or a sudden emergency.\
+Many injuries happen not because people are running, but because they are pushed tightly together and cannot breathe properly.",
+
+images:[
+"/static/img1.jpg",
+"/static/img2.webp",
+"/static/img3.webp",
+"/static/img17.jpeg",
+"/static/img18.png",
+"/static/img4.jpg",
+"/static/img14.jpg",
+"/static/img21.png",
+"/static/img16.webp",
+"/static/img20.jpeg",
+"/static/img19.jpeg",
+"/static/img13.webp",
+]
+
+},
+
+
+safety:{
+
+title:"Safety Tips",
+
+text:
+"Control Crowd Size – Limit the number of people in one place. Multiple Entry and Exit Gates – Provide enough entry and exit points. Clear Emergency Exits – Mark exits clearly so people can leave quickly. Use Barricades – Arrange barriers to guide the crowd in proper lines. Crowd Monitoring – Use CCTV cameras and security staff to watch the crowd. Public Announcements – Use loudspeakers to give clear instructions. Emergency Medical Support – Keep first aid and medical teams ready. Proper Event Planning – Plan space, movement paths, and safety measures before the event. Public Awareness – Educate people not to push or panic in crowded places. Use Technology – Use sensors, AI, or mobile alerts to detect overcrowding.",
+
+images:[
+"/static/img33.jpeg",
+"/static/img44.jpeg",
+"/static/img55.jpeg",
+"/static/img66.jpeg"
+]
+
+},
+
+
+emergency:{
+
+title:"Emergency Guidelines",
+
+text:
+"Stay Calm – Do not panic or run suddenly. Avoid Pushing – Move slowly with the crowd and avoid pushing others. Follow Emergency Exits – Quickly move towards the nearest exit. Listen to Announcements – Follow instructions given by security or officials. Help Others – Assist children, elderly people, and injured persons. Protect Yourself – Keep your hands in front of your chest to protect breathing space. Move to Open Area – Try to reach a safe and less crowded place. If You Fall Down – Curl into a ball and protect your head and neck until you can stand up. Inform Authorities – Alert police or emergency teams immediately. Provide First Aid – Give basic first aid until medical help arrives.",
+
+images:[
+"/static/img77.jpeg",
+"/static/img88.jpeg",
+"/static/img99.jpeg",
+"/static/img22.jpeg"
+]
+
+}
+
+}
+
+
+
+function showSection(type, el){
+
+let cards = document.querySelectorAll(".card")
+
+cards.forEach(c=>c.classList.remove("active"))
+
+el.classList.add("active")
+
+
+let content = document.getElementById("content")
+
+content.classList.remove("show")
+
+setTimeout(()=>{
+
+document.getElementById("title").innerText =
+data[type].title
+
+document.getElementById("text").innerText =
+data[type].text
+
+
+let gallery = document.getElementById("gallery")
+
+gallery.innerHTML=""
+
+data[type].images.forEach(src=>{
+
+let img=document.createElement("img")
+
+img.src=src
+
+img.onclick=()=>openPopup(src)
+
+gallery.appendChild(img)
+
+})
+
+content.classList.add("show")
+
+},100)
+
+}
+
+
+
+function openPopup(src){
+
+document.getElementById("popup").style.display="flex"
+
+document.getElementById("popupImg").src = src
+
+document.getElementById("popSound").play()
+
+}
+
+
+function closePopup(){
+
+document.getElementById("popup").style.display="none"
+
+}
+
+</script>
+
+</body>
+</html>
